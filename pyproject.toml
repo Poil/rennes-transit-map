@@ -1,0 +1,22 @@
+[project]
+name = "rennes-transit-map"
+version = "0.1.0"
+description = "Transit map generator using Rennes Métropole Open Data"
+authors = [
+    {name = "Poil", email = "poil@quake.fr"}
+]
+requires-python = "^3.14"
+dependencies = [
+    "requests (>=2.34.2,<3.0.0)",
+    "folium (>=0.20.0,<0.21.0)",
+    "streamlit (>=1.58.0,<2.0.0)",
+    "streamlit-folium (>=0.27.2,<0.28.0)"
+]
+
+# 🌟 FIX: Tell Poetry 2.x this is an app, not a library package
+[tool.poetry]
+package-mode = false
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
