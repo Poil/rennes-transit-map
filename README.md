@@ -4,6 +4,8 @@ An interactive, responsive full-height spatial data dashboard built with Python 
 
 This application drills down past broad town boundaries to map individual bus stops and streets, rendering a dynamic color-coded time-of-day gradient canvas radiating from your selected source to your destination target.
 
+[![Live Demo](https://img.shields.io/badge/demo-live%20app-success?style=for-the-badge&logo=streamlit)](http://rennesmetro.quakelive.fr/)
+
 ## ✨ Features
 
 * **Dual Perspective View Modes:**
