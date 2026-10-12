@@ -40,6 +40,13 @@ poetry env use $(pyenv which python)
 poetry install
 ```
 
+4. Add your CARTO Basemaps API key (free, request it at https://carto.com/basemaps/apikey/):
+```bash
+mkdir -p .streamlit
+echo 'CARTO_KEY = "YOUR_KEY"' > .streamlit/secrets.toml
+```
+`.streamlit/secrets.toml` is git-ignored; never commit it.
+
 ### 🏃 Running the Application
 
 Launch the localized interactive web server locally inside your poetry environment context shell:
