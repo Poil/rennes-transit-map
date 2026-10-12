@@ -11,6 +11,9 @@ import time
 # 1. Page Configuration (Keep layout wide)
 st.set_page_config(page_title="Rennes Métropole Master Transit Dashboard", layout="wide")
 
+TILES = f"https://basemaps.cartocdn.com/rastertiles/light_all/{{z}}/{{x}}/{{y}}.png?key={st.secrets['CARTO_KEY']}"
+TILES_ATTR = "© OpenStreetMap contributors, © CARTO"
+
 # Aggressive CSS for full-screen map execution
 st.markdown(
     """
@@ -217,7 +220,7 @@ if view_mode == "Detailed Street Stops":
     st.sidebar.metric(label="⏱️ Total Journey Duration", value=f"{total_travel_time} mins")
 
     visible_stops = stops_by_commune[src_town] + ([] if src_town == dst_town else stops_by_commune[dst_town])
-    m = folium.Map(location=[selected_src_stop["lat"], selected_src_stop["lon"]], zoom_start=13, tiles="cartodbpositron")
+    m = folium.Map(location=[selected_src_stop["lat"], selected_src_stop["lon"]], zoom_start=13, tiles=TILES, attr=TILES_ATTR)
     colormap.caption = f"Street stops transit time from {src_stop_name} ({src_town})"
 
     for stop in visible_stops:
@@ -236,7 +239,7 @@ if view_mode == "Detailed Street Stops":
 
 elif view_mode == "Regional Towns Overview":
     st.write(f"👉 Visualizing the **commute range spectrum** (Closest stop, Center axis, and Farthest stop) for each town radiating from **{src_stop_name} ({src_town})**.")
-    m = folium.Map(location=[48.1102, -1.6778], zoom_start=11, tiles="cartodbpositron")
+    m = folium.Map(location=[48.1102, -1.6778], zoom_start=11, tiles=TILES, attr=TILES_ATTR)
     colormap.caption = f"Transit travel time thresholds from {src_stop_name} (Minutes)"
 
     for town in available_communes:
@@ -282,7 +285,7 @@ elif view_mode == "Regional Towns Overview":
 else:
     # 🌟 NEW MODE: ALL METROPOLIS STOPS GRID SIMULTANEOUSLY 🌟
     st.write(f"🌐 Mapping **every single stop across Rennes Métropole** relative to **{src_stop_name} ({src_town})**.")
-    m = folium.Map(location=[48.1102, -1.6778], zoom_start=11, tiles="cartodbpositron")
+    m = folium.Map(location=[48.1102, -1.6778], zoom_start=11, tiles=TILES, attr=TILES_ATTR)
     colormap.caption = f"Metropolis-wide travel time matrix from {src_stop_name} (Minutes)"
 
     # Iterate through every town and plot every stop
