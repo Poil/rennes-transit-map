@@ -8,12 +8,13 @@ This application drills down past broad town boundaries to map individual bus st
 
 ## ✨ Features
 
-* **Dual Perspective View Modes:**
-  * **Detailed Street Stops:** Inspect individual bus stops and localized street-level durations to your target destination.
-  * **Regional Towns Overview:** Analyze the entire metropolis at a macro scale. Renders three strategic boundary pins per town: **Closest Stop (Fastest)**, **Center Hub**, and **Farthest Stop (Slowest)**, connected by an accessibility trace line.
+* **Three View Modes** (switch at the top of the page, settings in the ⚙️ panel):
+  * **Route:** Inspect individual bus stops and localized street-level durations to your target destination.
+  * **Towns:** Analyze the entire metropolis at a macro scale. Renders three strategic boundary pins per town: **Closest Stop (Fastest)**, **Center Hub**, and **Farthest Stop (Slowest)**, connected by an accessibility trace line.
+  * **All stops:** Every stop of every town at once, colored by travel time from your origin.
 * **Physics-Based Velocity Routing:** Eliminates arbitrary penalties by calculating effective bus line velocities based on raw Open Data coordinates (`coordonnees`), mapping realistic travel ranges along actual routes.
 * **Strict Color Brackets:** Leverages explicit time thresholds (Green <= 10m, Light Green <= 15m, Yellow <= 20m, Orange <= 30m, Dark Orange <= 45m, Red <= 60m, Maroon > 60m) mapped to a clear segmented legend.
-* **Full-Height Responsive Canvas:** Employs custom CSS injections paired with direct container height constraints to force the mapping viewport to dynamically fill the entire vertical screen space.
+* **Full-Height Responsive Canvas:** Employs custom CSS injections paired with direct container height constraints to force the mapping viewport to fill the screen, with a shorter map on phones so the page stays scrollable.
 
 ## 🚀 Getting Started
 

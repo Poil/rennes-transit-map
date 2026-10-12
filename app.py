@@ -22,6 +22,11 @@ st.markdown(
         height: 80vh !important;
         border-radius: 8px;
     }
+    /* Phones: leave room to scroll the page around the map */
+    @media (max-width: 640px) {
+        iframe { height: 60vh !important; }
+        h1 { font-size: 1.5rem !important; }
+    }
     .main .block-container {
         padding-top: 1rem !important;
         padding-bottom: 0rem !important;
@@ -37,7 +42,7 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-st.title("🚏 Rennes Métropole: Complete Network Transit Explorer")
+st.title("🚏 Rennes Transit Explorer")
 
 # 2. Smart Self-Refreshing Bus Stops Cache (24-Hour TTL)
 @st.cache_data
@@ -149,25 +154,31 @@ for town, stops in stops_by_commune.items():
     center_stop = next((s for s in stops if any(k in s["name"].lower() for k in ["centre", "bourg", "mairie"])), stops[0])
     town_centers[town] = (center_stop["lat"], center_stop["lon"])
 
-# 5. UI Sidebar Layout Design (With Triple View Option)
-st.sidebar.header("🕹️ Map View Mode")
-view_mode = st.sidebar.radio(
-    "Choose Perspective Layer:",
-    ["Detailed Street Stops", "Regional Towns Overview", "All Metropolis Stops Grid"],
-    help="Select 'All Metropolis Stops Grid' to reveal every stop of every town at the same time."
-)
-
-st.sidebar.markdown("---")
-st.sidebar.header("🕒 Schedule Setup")
-selected_hour = st.sidebar.slider("Departure Hour Window:", min_value=6, max_value=23, value=8, format="%d:00")
+# 5. Inline controls (no sidebar: it is hidden by default on phones)
+view_mode = st.segmented_control(
+    "Map view",
+    ["Route", "Towns", "All stops"],
+    default="Route",
+    label_visibility="collapsed",
+    help="Route: street stops between two points. Towns: closest/center/farthest stop per town. All stops: every stop of every town."
+) or "Route"
 
 available_communes = sorted(list(stops_by_commune.keys()))
 
-st.sidebar.markdown("---")
-st.sidebar.subheader("🟢 Origin (Source)")
-src_town = st.sidebar.selectbox("Source Town:", available_communes, index=available_communes.index("Brécé"))
-src_stop_options = sorted(list(set([s["name"] for s in stops_by_commune[src_town]])))
-src_stop_name = st.sidebar.selectbox("Source Stop / Street:", src_stop_options, index=src_stop_options.index("Provence") if "Provence" in src_stop_options else 0)
+with st.expander("⚙️ Settings"):
+    selected_hour = st.slider("🕒 Departure hour:", min_value=6, max_value=23, value=8, format="%d:00")
+
+    src_col_town, src_col_stop = st.columns(2)
+    src_town = src_col_town.selectbox("🟢 Origin town:", available_communes, index=available_communes.index("Brécé"))
+    src_stop_options = sorted(list(set([s["name"] for s in stops_by_commune[src_town]])))
+    src_stop_name = src_col_stop.selectbox("🟢 Origin stop:", src_stop_options, index=src_stop_options.index("Provence") if "Provence" in src_stop_options else 0)
+
+    if view_mode == "Route":
+        dst_col_town, dst_col_stop = st.columns(2)
+        dst_town = dst_col_town.selectbox("🔵 Destination town:", available_communes, index=available_communes.index("Rennes"))
+        dst_stop_options = sorted(list(set([s["name"] for s in stops_by_commune[dst_town]])))
+        dst_stop_name = dst_col_stop.selectbox("🔵 Destination stop:", dst_stop_options, index=dst_stop_options.index("République") if "République" in dst_stop_options else 0)
+
 selected_src_stop = next(s for s in stops_by_commune[src_town] if s["name"] == src_stop_name)
 
 # 6. Physics-Based Velocity Profile Engine
@@ -204,20 +215,16 @@ def compute_inter_stop_time(from_town, from_lat, from_lon, to_town, to_lat, to_l
 custom_colors = ['#1a9641', '#a6d96a', '#ffff33', '#fdae61', '#e65c00', '#d7191c', '#7a0177']
 custom_bounds = [0, 10, 15, 20, 30, 45, 60, 150]
 colormap = cm.StepColormap(colors=custom_colors, index=custom_bounds, vmin=0, vmax=120)
+colormap.width = 300  # default 450px overflows phone screens
 
-if view_mode == "Detailed Street Stops":
-    st.sidebar.subheader("🔵 Destination Target")
-    dst_town = st.sidebar.selectbox("Destination Town:", available_communes, index=available_communes.index("Rennes"))
-    dst_stop_options = sorted(list(set([s["name"] for s in stops_by_commune[dst_town]])))
-    dst_stop_name = st.sidebar.selectbox("Destination Stop / Street:", dst_stop_options, index=dst_stop_options.index("République") if "République" in dst_stop_options else 0)
+if view_mode == "Route":
     selected_dst_stop = next(s for s in stops_by_commune[dst_town] if s["name"] == dst_stop_name)
 
     total_travel_time = compute_inter_stop_time(
         src_town, selected_src_stop["lat"], selected_src_stop["lon"],
         dst_town, selected_dst_stop["lat"], selected_dst_stop["lon"], selected_hour
     )
-    st.sidebar.markdown("---")
-    st.sidebar.metric(label="⏱️ Total Journey Duration", value=f"{total_travel_time} mins")
+    st.metric(label=f"⏱️ {src_stop_name} ({src_town}) → {dst_stop_name} ({dst_town}) at {selected_hour}:00", value=f"{total_travel_time} mins")
 
     visible_stops = stops_by_commune[src_town] + ([] if src_town == dst_town else stops_by_commune[dst_town])
     m = folium.Map(location=[selected_src_stop["lat"], selected_src_stop["lon"]], zoom_start=13, tiles=TILES, attr=TILES_ATTR)
@@ -237,7 +244,7 @@ if view_mode == "Detailed Street Stops":
 
     folium.PolyLine(locations=[[selected_src_stop["lat"], selected_src_stop["lon"]], [selected_dst_stop["lat"], selected_dst_stop["lon"]]], color="#0044ff", weight=3, dash_array="6, 6").add_to(m)
 
-elif view_mode == "Regional Towns Overview":
+elif view_mode == "Towns":
     st.write(f"👉 Visualizing the **commute range spectrum** (Closest stop, Center axis, and Farthest stop) for each town radiating from **{src_stop_name} ({src_town})**.")
     m = folium.Map(location=[48.1102, -1.6778], zoom_start=11, tiles=TILES, attr=TILES_ATTR)
     colormap.caption = f"Transit travel time thresholds from {src_stop_name} (Minutes)"
